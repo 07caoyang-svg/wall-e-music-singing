@@ -36,9 +36,9 @@
         <text class="today-goal">{{todayGoal}}</text>
         <view class="lesson-tag" wx:if="{{lessonTitle}}">已使用上传曲目覆盖今日课程</view>
         <button class="btn-primary" bindtap="startToday">
-            {{isBoss ? '挑战关卡 · 约 10 分钟' : '开始今日试炼 · 约 10 分钟'}}
+            {{isBoss ? '挑战关卡' : '开始今日试炼'}}
         </button>
-        <text class="today-sub">复习 3′ · 新学 5′ · 输出 2′</text>
+        <text class="today-sub">约 10 分钟：复习 3′ · 新学 5′ · 输出 2′</text>
     </view>
 
     <view class="card today-card" wx:else>

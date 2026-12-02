@@ -33,7 +33,7 @@
             <text wx:else>今天没有复习卡，直接学新的</text>
         </view>
         <view class="notice" wx:if="{{!audioSupported}}">当前环境不支持合成提示音，将只显示音名</view>
-        <button class="btn-primary" bindtap="begin">开始 · 约 10 分钟</button>
+        <button class="btn-primary" bindtap="begin">开始</button>
     </view>
 
     <!-- ② 热身复习 -->

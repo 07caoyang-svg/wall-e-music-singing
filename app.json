@@ -48,11 +48,6 @@
       }
     ]
   },
-  "permission": {
-    "scope.record": {
-      "desc": "用于实时识别你的音高并给出视唱反馈，同时录制练习音频作为打卡凭证"
-    }
-  },
   "style": "v2",
   "sitemapLocation": "sitemap.json",
   "lazyCodeLoading": "requiredComponents"

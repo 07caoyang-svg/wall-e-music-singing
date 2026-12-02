@@ -450,6 +450,7 @@ Page({
         this._activeIndex = index;
         this._attempt = 1;
         this._passStart = Date.now();
+        this._closing = false;
         this.setData({
             notes: notes,
             noteIndex: index,
@@ -538,7 +539,7 @@ Page({
             this._tracker.reset();
             this.setData({
                 attempt: this._attempt,
-                message: pick(this._attempt === 2 ? 'missOnce' : 'missRepeat', { label: '再来一次' }),
+                message: this._attempt === 2 ? pick('missOnce') : '别急，先听一下提示音，再来一次。',
                 botSay: this._attempt === 2 ? pick('missOnce') : '别急，听一下提示音再来。',
             });
             if (this.data.mode === 'follow') this.playReference([this.data.targetMidi], this.data.bpm, 1);
@@ -549,7 +550,10 @@ Page({
     },
 
     closeNote(result, stateName) {
+        if (this._closing) return; // 已在结算本音，忽略延时窗口内继续到来的帧
+        this._closing = true;
         this.clearTimers();
+        this._frames = [];
         const idx = this._activeIndex;
         const notes = this.data.notes.map((n) => (n.state === 'current' ? Object.assign({}, n, { state: stateName }) : n));
         const hit = !!result.hit;
@@ -687,7 +691,7 @@ Page({
         const target = this.data.targetMidi;
         if (this.data.stage === 'review') {
             if (cur) this.handleReviewPitch(cur, now);
-        } else if (cur && target !== null && this.data.mode !== 'demo') {
+        } else if (cur && target !== null && this.data.mode !== 'demo' && !this._closing) {
             this._frames.push({ freq: cur.freq, t: now });
             const cents = 1200 * Math.log2(cur.freq / (440 * Math.pow(2, (target - 69) / 12)));
             if (Math.abs(cents) <= THRESHOLDS.hitCents && this.inTuneRun(now)) {

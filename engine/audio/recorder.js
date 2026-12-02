@@ -1,9 +1,11 @@
 // 麦克风 PCM 采集引擎
 // ------------------------------------------------------------------
-// 微信小程序 RecorderManager 的三个坑，这里统一处理：
+// 微信小程序 RecorderManager 的四个坑，这里统一处理：
 //   1. frameSize 的单位是 KB，不是字节数，也不是采样数
 //   2. 各机型实际回调的帧大小不一致 → 用「累积缓冲 + 固定窗口切分」
 //   3. duration 达上限会触发 onStop → 在 onStop 里自动续录，实现连续监听
+//   4. getRecorderManager() 是全局单例：监听器只能注册一次，页面实例通过「所有权」
+//      共用它；旧实例的 stop() 不会误杀新实例的录音；onStart 迟迟不来则看门狗重试
 // 纯逻辑部分（WindowSplitter / int16ToFloat32）不依赖 wx，可单测。
 // ------------------------------------------------------------------
 
@@ -44,93 +46,158 @@ function createWindowSplitter(windowSize, onWindow, overlap) {
     return { push: push, reset: reset };
 }
 
+// ---------------- 全局单例 ----------------
+let shared = null;
+
+function getShared() {
+    if (shared) return shared;
+    const manager = wx.getRecorderManager();
+    const s = {
+        manager: manager,
+        owner: null, // 当前持有录音的引擎实例
+        wantRunning: false,
+        running: false,
+        watchdog: null,
+        retries: 0,
+        config: null,
+        emit: function (state, detail) {
+            if (s.owner && typeof s.owner._onState === 'function') s.owner._onState(state, detail);
+        },
+        rawStart: function () {
+            if (!s.config) return;
+            m_start(s.manager, s.config);
+        },
+    };
+    function m_start(m, cfg) {
+        m.start({
+            format: 'PCM',
+            sampleRate: cfg.sampleRate,
+            numberOfChannels: 1,
+            frameSize: Math.max(1, Math.round((cfg.windowSize * 2) / 1024)), // 采样数 × 2 字节 → KB
+            encodeBitRate: 128000,
+            duration: 600000,
+        });
+    }
+    manager.onStart(() => {
+        s.running = true;
+        s.retries = 0;
+        if (s.watchdog) { clearTimeout(s.watchdog); s.watchdog = null; }
+        s.emit('running');
+    });
+    manager.onFrameRecorded((res) => {
+        if (!res || !res.frameBuffer || !s.owner) return;
+        try {
+            s.owner._onFrame(res.frameBuffer);
+        } catch (e) {
+            // 单帧解析失败不影响后续帧
+        }
+    });
+    manager.onStop(() => {
+        s.running = false;
+        if (s.wantRunning && s.owner) {
+            // 达到时长上限被系统停止：自动续录
+            s.rawStart();
+        } else {
+            s.emit('idle');
+        }
+    });
+    manager.onError((err) => {
+        s.running = false;
+        s.wantRunning = false;
+        if (s.watchdog) { clearTimeout(s.watchdog); s.watchdog = null; }
+        s.emit('error', err);
+    });
+    manager.onInterruptionBegin(() => {
+        s.running = false;
+        s.emit('error', { errMsg: '录音被微信语音/视频占用而中断' });
+    });
+    manager.onInterruptionEnd(() => {
+        if (s.wantRunning && s.owner) s.rawStart();
+    });
+    shared = s;
+    return s;
+}
+
 /**
- * 绑定微信录音器，输出固定窗口的 Float32 音频。
+ * 创建一个采集引擎实例（可随页面创建/销毁，底层录音器全局共享）
  * 回调：onWindow(Float32Array)、onState('idle'|'starting'|'running'|'error', detail)
  */
 function createRecorderEngine(options) {
-    const opts = Object.assign({ sampleRate: 44100, windowSize: 2048, overlap: 0 }, options || {});
-    let manager = null;
+    const opts = Object.assign({ sampleRate: 44100, windowSize: 2048, overlap: 0, watchdogMs: 1500 }, options || {});
+    const self = {
+        _onFrame: null,
+        _onState: null,
+        start: start,
+        stop: stop,
+        isRunning: isRunning,
+    };
     let splitter = null;
-    let running = false;
-    let wantRunning = false;
+
+    function ensureSplitter() {
+        if (!splitter) {
+            splitter = createWindowSplitter(opts.windowSize, (w) => {
+                if (typeof opts.onWindow === 'function') opts.onWindow(w);
+            }, opts.overlap);
+        }
+        return splitter;
+    }
 
     function emit(state, detail) {
         if (typeof opts.onState === 'function') opts.onState(state, detail);
     }
 
-    function ensureManager() {
-        if (manager) return manager;
-        manager = wx.getRecorderManager();
-        manager.onStart(() => {
-            running = true;
-            emit('running');
-        });
-        manager.onFrameRecorded((res) => {
-            if (!res || !res.frameBuffer) return;
-            try {
-                splitter.push(int16ToFloat32(res.frameBuffer));
-            } catch (e) {
-                // 单帧解析失败不影响后续帧
-            }
-        });
-        manager.onStop(() => {
-            running = false;
-            if (wantRunning) {
-                // 达到时长上限被系统停止：自动续录
-                start();
-            } else {
-                emit('idle');
-            }
-        });
-        manager.onError((err) => {
-            running = false;
-            wantRunning = false;
-            emit('error', err);
-        });
-        manager.onInterruptionBegin(() => {
-            running = false;
-            emit('error', { errMsg: '录音被微信语音/视频占用而中断' });
-        });
-        manager.onInterruptionEnd(() => {
-            if (wantRunning) start();
-        });
-        return manager;
+    function start() {
+        const s = getShared();
+        s.owner = self;
+        s.config = { sampleRate: opts.sampleRate, windowSize: opts.windowSize };
+        s.wantRunning = true;
+        self._onFrame = (arrayBuffer) => ensureSplitter().push(int16ToFloat32(arrayBuffer));
+        self._onState = emit;
+        ensureSplitter().reset();
+        s.retries = 0;
+        emit('starting');
+        s.rawStart();
+        armWatchdog();
     }
 
-    function start() {
-        const m = ensureManager();
-        if (!splitter) {
-            splitter = createWindowSplitter(opts.windowSize, (w) => {
-                if (wantRunning && typeof opts.onWindow === 'function') opts.onWindow(w);
-            }, opts.overlap);
-        }
-        splitter.reset();
-        wantRunning = true;
-        emit('starting');
-        m.start({
-            format: 'PCM',
-            sampleRate: opts.sampleRate,
-            numberOfChannels: 1,
-            frameSize: Math.max(1, Math.round((opts.windowSize * 2) / 1024)), // 采样数 × 2 字节 → KB
-            encodeBitRate: 128000,
-            duration: 600000,
-        });
+    /** onStart 迟迟不来（被系统吞掉 / 与上一实例的 stop 竞争）→ 有限次重试 */
+    function armWatchdog() {
+        const s = getShared();
+        if (s.watchdog) clearTimeout(s.watchdog);
+        s.watchdog = setTimeout(() => {
+            s.watchdog = null;
+            if (!s.wantRunning || s.owner !== self || s.running) return;
+            if (s.retries >= 3) {
+                s.wantRunning = false;
+                emit('error', { errMsg: '麦克风启动失败，请重试' });
+                return;
+            }
+            s.retries += 1;
+            try { s.manager.stop(); } catch (e) { /* 尚未开始时 stop 可能报错，忽略 */ }
+            s.rawStart();
+            armWatchdog();
+        }, opts.watchdogMs);
     }
 
     function stop() {
-        wantRunning = false;
-        if (manager && running) manager.stop();
-        running = false;
+        const s = getShared();
+        if (s.owner !== self) return; // 不是当前持有者：不误杀别人的录音
+        s.wantRunning = false;
+        if (s.watchdog) { clearTimeout(s.watchdog); s.watchdog = null; }
+        if (s.running) {
+            try { s.manager.stop(); } catch (e) { /* ignore */ }
+        }
+        s.running = false;
+        s.owner = null;
+        emit('idle');
     }
 
-    return {
-        start: start,
-        stop: stop,
-        isRunning: () => running,
-        get sampleRate() { return opts.sampleRate; },
-        get windowSize() { return opts.windowSize; },
-    };
+    function isRunning() {
+        const s = getShared();
+        return s.owner === self && s.running;
+    }
+
+    return self;
 }
 
 /** 请求麦克风权限：resolve(true) 已授权；reject 时附带引导信息 */
