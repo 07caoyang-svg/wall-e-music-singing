@@ -1,0 +1,115 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    /* 底部留出自定义 tabBar（110rpx + 安全区）的高度 */
+    padding: 32rpx 32rpx 200rpx;
+}
+
+.login-wrap {
+    padding-top: 120rpx;
+}
+
+.list-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    margin-bottom: 24rpx;
+}
+
+.list-title {
+    font-size: 40rpx;
+    font-weight: 700;
+    color: #1f2329;
+}
+
+.list-count {
+    font-size: 24rpx;
+    color: #8a94a6;
+}
+
+.teacher-banner {
+    margin-bottom: 24rpx;
+    padding: 24rpx 28rpx;
+    background: #fff7e6;
+    border: 2rpx solid #ffd591;
+    border-radius: 20rpx;
+    font-size: 26rpx;
+    color: #ad6800;
+}
+
+.score-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.score-item {
+    display: flex;
+    align-items: center;
+    padding: 28rpx;
+    margin-bottom: 20rpx;
+    background: #ffffff;
+    border-radius: 24rpx;
+    box-shadow: 0 4rpx 20rpx rgba(31, 35, 41, 0.04);
+}
+
+.score-badge {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 88rpx;
+    height: 88rpx;
+    border-radius: 20rpx;
+    flex-shrink: 0;
+}
+
+.score-badge-image {
+    background: #e8efff;
+}
+
+.score-badge-image text {
+    color: #3b6ef5;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.score-badge-video {
+    background: #fff0f0;
+}
+
+.score-badge-video text {
+    color: #e5484d;
+    font-size: 26rpx;
+    font-weight: 600;
+}
+
+.score-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-left: 24rpx;
+    overflow: hidden;
+}
+
+.score-title {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: #1f2329;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.score-desc {
+    margin-top: 8rpx;
+    font-size: 24rpx;
+    color: #8a94a6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.score-arrow {
+    font-size: 40rpx;
+    color: #c3cad6;
+    margin-left: 16rpx;
+}

@@ -1,0 +1,8 @@
+{
+  "navigationBarTitleText": "上传 MusicXML 曲目",
+  "navigationBarBackgroundColor": "#0b1026",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#0b1026",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {}
+}

@@ -1,0 +1,163 @@
+<view class="page">
+    <view class="loading" wx:if="{{authState === 'checking'}}">
+        <view class="spinner"></view>
+        <text>正在加载...</text>
+    </view>
+
+    <!-- 未登录 -->
+    <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
+        <text class="empty-text">请先登录</text>
+    </view>
+
+    <!-- 非老师 -->
+    <view class="empty no-permission" wx:elif="{{!isTeacher}}">
+        <text class="empty-icon">🔒</text>
+        <text class="empty-text">这是老师专属后台</text>
+        <text class="empty-sub">如果你是老师，请联系管理员开通权限</text>
+    </view>
+
+    <!-- 老师后台 -->
+    <block wx:else>
+        <!-- Tab 切换 -->
+        <view class="tab-bar">
+            <view class="tab-item {{activeTab === 'dashboard' ? 'tab-active' : ''}}" data-tab="dashboard" bindtap="switchTab">总览</view>
+            <view class="tab-item {{activeTab === 'scores' ? 'tab-active' : ''}}" data-tab="scores" bindtap="switchTab">曲库</view>
+            <view class="tab-item {{activeTab === 'students' ? 'tab-active' : ''}}" data-tab="students" bindtap="switchTab">学生</view>
+        </view>
+
+        <!-- 总览看板 -->
+        <view class="tab-content" wx:if="{{activeTab === 'dashboard'}}">
+            <view class="dashboard-grid">
+                <view class="dash-card">
+                    <text class="dash-num">{{dashboard.totalStudents}}</text>
+                    <text class="dash-label">打卡学生</text>
+                </view>
+                <view class="dash-card">
+                    <text class="dash-num">{{dashboard.todayCheckins}}</text>
+                    <text class="dash-label">今日打卡</text>
+                </view>
+                <view class="dash-card">
+                    <text class="dash-num">{{dashboard.totalCheckins}}</text>
+                    <text class="dash-label">累计打卡</text>
+                </view>
+                <view class="dash-card dash-highlight">
+                    <text class="dash-num">{{dashboard.done21Students}}</text>
+                    <text class="dash-label">完成21天</text>
+                </view>
+            </view>
+            <view class="dash-tip">
+                <text>任意累计满 21 天即为完成打卡目标</text>
+            </view>
+        </view>
+
+        <!-- 曲库管理 -->
+        <view class="tab-content" wx:if="{{activeTab === 'scores'}}">
+            <button class="add-btn" bindtap="openUpload">+ 上传新曲目</button>
+            <view class="loading" wx:if="{{scoresLoading}}">
+                <view class="spinner"></view>
+                <text>加载中...</text>
+            </view>
+            <view class="empty" wx:elif="{{scores.length === 0}}">
+                <text class="empty-icon">🎼</text>
+                <text class="empty-text">还没有曲目，点击上方上传</text>
+            </view>
+            <view class="score-list" wx:else>
+                <view class="score-item" wx:for="{{scores}}" wx:key="id">
+                    <view class="score-info">
+                        <text class="score-title">{{item.title}}</text>
+                        <text class="score-type">{{item.fileTypeText}}</text>
+                    </view>
+                    <view class="score-del" data-id="{{item.id}}" bindtap="deleteScore">删除</view>
+                </view>
+            </view>
+        </view>
+
+        <!-- 学生明细 -->
+        <view class="tab-content" wx:if="{{activeTab === 'students'}}">
+            <view class="loading" wx:if="{{studentsLoading}}">
+                <view class="spinner"></view>
+                <text>加载中...</text>
+            </view>
+            <view class="empty" wx:elif="{{students.length === 0}}">
+                <text class="empty-icon">👨‍🎓</text>
+                <text class="empty-text">还没有学生打卡</text>
+            </view>
+            <view class="student-list" wx:else>
+                <view class="student-card" wx:for="{{students}}" wx:key="owner_id">
+                    <view class="student-header">
+                        <view class="student-info">
+                            <text class="student-name">{{item.name}}</text>
+                            <text class="student-days">已打卡 {{item.totalDays}} 天</text>
+                        </view>
+                        <view class="student-badge {{item.done ? 'student-done' : ''}}">
+                            {{item.done ? '已完成' : '进行中'}}
+                        </view>
+                    </view>
+                    <view class="student-checkins">
+                        <view class="checkin-row" wx:for="{{item.checkins}}" wx:for-item="ck" wx:key="id">
+                            <view class="checkin-date">{{ck.dateText}}</view>
+                            <view class="checkin-media" bindtap="viewMedia" data-path="{{ck.file_path}}" data-type="{{ck.file_type}}">▶ {{ck.fileTypeText}}</view>
+                            <view class="checkin-note" wx:if="{{ck.note}}">{{ck.note}}</view>
+                            <view class="checkin-rating" wx:if="{{ck.rating}}">
+                                <text class="checkin-rating-label">评分：</text>
+                                <text class="checkin-star {{star === 1 ? 'star-on' : ''}}" wx:for="{{ck.ratingStars}}" wx:for-item="star" wx:for-index="si" wx:key="si">★</text>
+                            </view>
+                            <view class="checkin-ai" wx:if="{{ck.aiScoreText}}">
+                                <text class="checkin-ai-label">AI 参考分：</text>
+                                <text class="checkin-ai-value">{{ck.aiScoreText}}</text>
+                            </view>
+                            <view class="checkin-comments" wx:if="{{ck.comments.length > 0}}">
+                                <text class="checkin-comment" wx:for="{{ck.comments}}" wx:for-item="cm" wx:key="index">💬 {{cm.content}}</text>
+                            </view>
+                            <view class="checkin-comment-btn" data-id="{{ck.id}}" data-rating="{{ck.rating || 0}}" bindtap="openComment">{{ck.rating ? '重新点评' : '点评'}}</view>
+                        </view>
+                    </view>
+                </view>
+            </view>
+        </view>
+    </block>
+
+    <!-- 视频预览 -->
+    <view class="preview-mask" wx:if="{{showPreview}}" bindtap="closePreview">
+        <video class="preview-video" src="{{previewUrl}}" controls autoplay></video>
+    </view>
+
+    <!-- 上传曲目弹层 -->
+    <view class="modal-mask" wx:if="{{showUpload}}" bindtap="closeUpload">
+        <view class="modal" catchtap="noop">
+            <text class="modal-title">上传练习曲目</text>
+            <input class="modal-input" placeholder="曲目名称" placeholder-class="modal-placeholder" value="{{uploadTitle}}" bindinput="onUploadTitle" />
+            <input class="modal-input" placeholder="曲目说明（可选）" placeholder-class="modal-placeholder" value="{{uploadDesc}}" bindinput="onUploadDesc" />
+            <view class="modal-file-type">
+                <view class="file-type-btn {{uploadFileType === 'image' ? 'file-type-active' : ''}}" data-type="image" bindtap="onUploadFileType">乐谱图片</view>
+                <view class="file-type-btn {{uploadFileType === 'video' ? 'file-type-active' : ''}}" data-type="video" bindtap="onUploadFileType">示范视频</view>
+            </view>
+            <view class="modal-file-picker" bindtap="chooseScoreFile">
+                <text wx:if="{{!uploadTempPath}}">点击选择{{uploadFileType === 'image' ? '乐谱图片' : '视频'}}</text>
+                <text wx:else>已选择：{{uploadName}}</text>
+            </view>
+            <button class="modal-submit" loading="{{uploading}}" disabled="{{uploading}}" bindtap="submitUpload">上传</button>
+            <view class="modal-cancel" bindtap="closeUpload">取消</view>
+        </view>
+    </view>
+
+    <!-- 点评弹层 -->
+    <view class="modal-mask" wx:if="{{commenting}}" bindtap="cancelComment">
+        <view class="modal" catchtap="noop">
+            <text class="modal-title">点评与评分</text>
+            <view class="rating-selector">
+                <text class="rating-selector-label">评分</text>
+                <view class="rating-stars">
+                    <text class="rating-star {{commentRating >= 1 ? 'rating-star-on' : ''}}" data-star="1" bindtap="setRating">★</text>
+                    <text class="rating-star {{commentRating >= 2 ? 'rating-star-on' : ''}}" data-star="2" bindtap="setRating">★</text>
+                    <text class="rating-star {{commentRating >= 3 ? 'rating-star-on' : ''}}" data-star="3" bindtap="setRating">★</text>
+                    <text class="rating-star {{commentRating >= 4 ? 'rating-star-on' : ''}}" data-star="4" bindtap="setRating">★</text>
+                    <text class="rating-star {{commentRating >= 5 ? 'rating-star-on' : ''}}" data-star="5" bindtap="setRating">★</text>
+                </view>
+            </view>
+            <textarea class="modal-textarea" placeholder="给学生的练习一些点评，AI 会根据评语给出参考分..." placeholder-class="modal-placeholder" value="{{commentText}}" bindinput="onCommentInput" maxlength="200"></textarea>
+            <button class="modal-submit" bindtap="submitComment">提交</button>
+            <view class="modal-cancel" bindtap="cancelComment">取消</view>
+        </view>
+    </view>
+</view>

@@ -1,0 +1,158 @@
+<view class="page">
+    <!-- 顶部进度 -->
+    <view class="topbar">
+        <text class="top-day">{{actName}} · 第 {{day}} 天{{isBoss ? ' · 关卡' : ''}}</text>
+        <view class="steps">
+            <view class="step {{stage === 'intro' ? 'on' : ''}} {{stage !== 'intro' ? 'done' : ''}}">①</view>
+            <view class="step {{stage === 'review' ? 'on' : ''}} {{['trial','echo','summary'].indexOf(stage) >= 0 ? 'done' : ''}}">②</view>
+            <view class="step {{stage === 'trial' ? 'on' : ''}} {{['echo','summary'].indexOf(stage) >= 0 ? 'done' : ''}}">③</view>
+            <view class="step {{stage === 'echo' ? 'on' : ''}} {{stage === 'summary' ? 'done' : ''}}">④</view>
+            <view class="step {{stage === 'summary' ? 'on' : ''}}">⑤</view>
+        </view>
+    </view>
+
+    <wali-bot mood="{{stage === 'summary' ? 'cheer' : (micState === 'running' ? 'happy' : 'idle')}}" size="110" say="{{botSay}}"></wali-bot>
+
+    <view class="mic-pill {{micState}}" wx:if="{{stage === 'review' || stage === 'trial' || stage === 'echo'}}" bindtap="openMicSetting">
+        <text wx:if="{{micState === 'running'}}">● 实时音高识别中</text>
+        <text wx:elif="{{micState === 'starting'}}">○ 正在开启麦克风…</text>
+        <text wx:elif="{{micState === 'denied'}}">⚠ 麦克风未授权，点这里去设置</text>
+        <text wx:elif="{{micState === 'error'}}">⚠ {{micError}}，点这里检查</text>
+        <text wx:else>○ 麦克风待机</text>
+    </view>
+
+    <!-- ① 签到 -->
+    <view class="card" wx:if="{{stage === 'intro'}}">
+        <text class="card-title">{{unitTitle}}</text>
+        <text class="card-goal">今日微目标：{{goal}}</text>
+        <text class="card-tip">{{tip}}</text>
+        <view class="meta">
+            <text>♩ = {{bpm}}</text>
+            <text>{{notes.length}} 个音</text>
+            <text wx:if="{{reviewTotal}}">复习 {{reviewTotal}} 张卡</text>
+            <text wx:else>今天没有复习卡，直接学新的</text>
+        </view>
+        <view class="notice" wx:if="{{!audioSupported}}">当前环境不支持合成提示音，将只显示音名</view>
+        <button class="btn-primary" bindtap="begin">开始 · 约 10 分钟</button>
+    </view>
+
+    <!-- ② 热身复习 -->
+    <view class="card" wx:if="{{stage === 'review'}}">
+        <view class="meta between">
+            <text>热身复习</text>
+            <text>{{reviewIndex + 1}} / {{reviewTotal}}</text>
+        </view>
+        <text class="card-prompt">{{cardPrompt}}</text>
+
+        <!-- 音程听辨 -->
+        <block wx:if="{{cardKind === 'interval-listen'}}">
+            <button class="btn-ghost small" bindtap="replayCard" disabled="{{!audioSupported}}">再听一遍</button>
+            <view class="options">
+                <view class="option {{(cardResult === 'ok' || cardResult === 'miss') && item.semi === card.payload.semitones ? 'ok' : ''}}"
+                      wx:for="{{cardOptions}}" wx:key="semi" data-semi="{{item.semi}}" bindtap="chooseInterval">
+                    {{item.name}}
+                </view>
+            </view>
+        </block>
+
+        <!-- 唱出来 -->
+        <block wx:else>
+            <view class="target-big">
+                <text class="target-name">{{targetName}}</text>
+            </view>
+            <view class="gauge-box">
+                <pitch-gauge target="{{targetMidi}}" current="{{pitch}}" range="5"></pitch-gauge>
+            </view>
+            <button class="btn-ghost small" bindtap="replayCard" disabled="{{!audioSupported}}">再听一遍</button>
+        </block>
+
+        <text class="feedback {{cardResult}}" wx:if="{{cardFeedback}}">{{cardFeedback}}</text>
+        <view class="row">
+            <text class="linkish" bindtap="toggleHint">{{cardShowHint ? '收起提示' : '不会？看提示'}}</text>
+            <text class="linkish" bindtap="skipCard">跳过这张</text>
+        </view>
+        <text class="hint" wx:if="{{cardShowHint}}">{{cardHint}}</text>
+    </view>
+
+    <!-- ③ 新知试炼 / ④ 回响挑战 -->
+    <view class="card" wx:if="{{stage === 'trial' || stage === 'echo'}}">
+        <view class="meta between">
+            <text>{{stage === 'trial' ? '新知试炼' : '回响挑战 · 独立唱'}}</text>
+            <text>{{progressText}}</text>
+        </view>
+        <text class="card-title">{{unitTitle}}</text>
+        <text class="method" wx:if="{{methodLabel}}">换方法：{{methodLabel}}</text>
+
+        <!-- 模式切换 -->
+        <view class="modes" wx:if="{{stage === 'trial'}}">
+            <view class="mode {{mode === item.id ? 'on' : ''}}" wx:for="{{modes}}" wx:key="id" data-mode="{{item.id}}" bindtap="switchMode">
+                <text class="mode-name">{{item.name}}</text>
+                <text class="mode-desc">{{item.desc}}</text>
+            </view>
+        </view>
+
+        <!-- 旋律 -->
+        <scroll-view scroll-x class="melody-scroll" scroll-into-view="note-{{noteIndex > 1 ? noteIndex - 1 : 0}}" scroll-with-animation>
+            <view class="melody">
+                <view id="note-{{item.activeIndex}}" class="note {{item.state}} dur-{{item.dur}}" wx:for="{{notes}}" wx:key="index">
+                    <text class="note-jianpu">{{item.jianpu}}</text>
+                    <text class="note-name">{{item.name}}</text>
+                </view>
+            </view>
+        </scroll-view>
+
+        <!-- 实时音高仪表 -->
+        <view class="gauge-box tall" wx:if="{{mode !== 'demo'}}">
+            <pitch-gauge target="{{targetMidi}}" current="{{pitch}}" range="5"></pitch-gauge>
+        </view>
+        <view class="demo-hint" wx:else>瓦力正在示范，跟着高亮的音符看谱…</view>
+
+        <view class="target-line" wx:if="{{mode !== 'demo'}}">
+            <text class="target-name">{{targetJianpu}}</text>
+            <text class="target-sub">{{targetName}}</text>
+            <text class="attempt" wx:if="{{attempt > 1}}">第 {{attempt}} 次</text>
+        </view>
+        <text class="message" wx:if="{{message}}">{{message}}</text>
+
+        <view class="controls" wx:if="{{mode !== 'demo'}}">
+            <button class="btn-ghost small" bindtap="replayReference" disabled="{{!audioSupported || stage === 'echo'}}">提示音</button>
+            <button class="btn-ghost small" bindtap="skipNote">{{stage === 'echo' ? '没唱好，下一个' : '跳过这个音'}}</button>
+        </view>
+        <text class="hint" wx:if="{{stage === 'echo'}}">回响挑战没有提示音、不能重试；唱完一遍进入结算。</text>
+    </view>
+
+    <!-- ⑤ 结算 -->
+    <view class="card" wx:if="{{stage === 'summary' && summary}}">
+        <text class="card-title">{{summary.isBoss ? (summary.bossPassed ? '关卡通过' : '关卡未通过') : '今日试炼完成'}}</text>
+        <view class="score-row">
+            <view class="score-main">
+                <text class="score-num">{{summary.pitchScore}}</text>
+                <text class="score-label">平均接近度</text>
+            </view>
+            <view class="score-side">
+                <text>{{summary.hits}} / {{summary.total}} 个音站稳</text>
+                <text>稳定性 {{summary.stability}}</text>
+                <text wx:if="{{summary.expGained}}">+{{summary.expGained}} 经验</text>
+                <text wx:if="{{practice}}">本遍为重练，不重复计分</text>
+            </view>
+        </view>
+        <view class="growth" wx:if="{{growth.length}}">
+            <text class="growth-title">最近音准</text>
+            <view class="bars">
+                <view class="bar" wx:for="{{growth}}" wx:key="index" style="height: {{item}}rpx"></view>
+            </view>
+        </view>
+        <view class="new-badges" wx:if="{{badgesNew.length}}">
+            <view class="new-badge" wx:for="{{badgesNew}}" wx:key="id">
+                <text class="new-badge-icon">{{item.icon}}</text>
+                <text>{{item.name}} · {{item.desc}}</text>
+            </view>
+        </view>
+        <text class="streak" wx:if="{{!practice}}">连续打卡 {{streak}} 天</text>
+        <button class="btn-primary" bindtap="backToWorld">回到星图</button>
+        <view class="row">
+            <text class="linkish" bindtap="goCheckin">去录音打卡</text>
+            <text class="linkish" bindtap="restartEcho">再练一遍（不计分）</text>
+        </view>
+    </view>
+</view>

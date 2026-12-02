@@ -1,0 +1,9 @@
+{
+  "name": "shichang-daka",
+  "version": "1.0.0",
+  "description": "21天视唱打卡小程序",
+  "private": true,
+  "dependencies": {
+    "@tencent-ai/workbuddy-cloud-sdk": "dev"
+  }
+}

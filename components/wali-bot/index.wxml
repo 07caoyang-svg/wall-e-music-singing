@@ -1,0 +1,17 @@
+<view class="wali-wrap">
+    <view class="bubble" wx:if="{{say}}">{{say}}</view>
+    <view class="wali mood-{{mood}}" style="--s:{{size}}rpx">
+        <view class="antenna"></view>
+        <view class="head">
+            <view class="eye eye-l"><view class="pupil"></view></view>
+            <view class="eye eye-r"><view class="pupil"></view></view>
+            <view class="neck"></view>
+        </view>
+        <view class="body">
+            <view class="panel"></view>
+            <view class="arm arm-l"></view>
+            <view class="arm arm-r"></view>
+            <view class="track"></view>
+        </view>
+    </view>
+</view>

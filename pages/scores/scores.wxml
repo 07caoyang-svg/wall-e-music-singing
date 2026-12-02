@@ -1,0 +1,52 @@
+<view class="page">
+    <view class="loading" wx:if="{{authState === 'checking'}}">
+        <view class="spinner"></view>
+        <text>正在加载...</text>
+    </view>
+
+    <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
+        <text class="empty-text">请先登录</text>
+    </view>
+
+    <block wx:else>
+        <view class="list-header">
+            <text class="list-title">练习曲库</text>
+            <text class="list-count">共 {{scores.length}} 首</text>
+        </view>
+
+        <!-- 老师入口提示 -->
+        <view class="teacher-banner" wx:if="{{isTeacher}}" bindtap="goTeacher">
+            <text>👩‍🏫 你是老师，点击管理曲库与查看学生打卡</text>
+        </view>
+
+        <!-- 曲库列表 -->
+        <view class="loading" wx:if="{{loading}}">
+            <view class="spinner"></view>
+            <text>加载曲库...</text>
+        </view>
+
+        <view class="empty" wx:elif="{{scores.length === 0}}">
+            <text class="empty-icon">🎼</text>
+            <text class="empty-text">老师还没有上传练习曲目</text>
+        </view>
+
+        <view class="score-list" wx:else>
+            <view
+                class="score-item"
+                wx:for="{{scores}}"
+                wx:key="id"
+                bindtap="goDetail"
+                data-id="{{item.id}}"
+            >
+                <view class="score-badge score-badge-{{item.file_type}}">
+                    <text>{{item.fileTypeText}}</text>
+                </view>
+                <view class="score-info">
+                    <text class="score-title">{{item.title}}</text>
+                    <text class="score-desc" wx:if="{{item.description}}">{{item.description}}</text>
+                </view>
+                <text class="score-arrow">›</text>
+            </view>
+        </view>
+    </block>
+</view>

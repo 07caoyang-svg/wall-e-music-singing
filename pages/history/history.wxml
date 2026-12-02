@@ -1,0 +1,68 @@
+<view class="page">
+    <view class="loading" wx:if="{{authState === 'checking'}}">
+        <view class="spinner"></view>
+        <text>正在加载...</text>
+    </view>
+
+    <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
+        <text class="empty-text">请先登录</text>
+    </view>
+
+    <block wx:else>
+        <view class="list-header">
+            <text class="list-title">我的打卡记录</text>
+        </view>
+
+        <view class="empty" wx:if="{{records.length === 0 && !loading}}">
+            <text class="empty-icon">📝</text>
+            <text class="empty-text">还没有打卡记录，快去练习吧</text>
+        </view>
+
+        <view class="record-list">
+            <view class="record-item" wx:for="{{records}}" wx:key="id">
+                <view class="record-top">
+                    <view class="record-date-row">
+                        <text class="record-date">{{item.dateText}}</text>
+                        <text class="record-type">{{item.fileTypeText}}</text>
+                    </view>
+                    <view
+                        class="record-play {{playingId === item.id ? 'record-play-active' : ''}}"
+                        bindtap="viewMedia"
+                        data-path="{{item.file_path}}"
+                        data-type="{{item.file_type}}"
+                        data-id="{{item.id}}"
+                    >
+                        {{playingId === item.id ? '■ 停止' : '▶ 播放'}}
+                    </view>
+                </view>
+                <text class="record-note" wx:if="{{item.note}}">{{item.note}}</text>
+                <view class="record-comments" wx:if="{{item.comments.length > 0}}">
+                    <view class="comment-item" wx:for="{{item.comments}}" wx:for-item="comment" wx:key="index">
+                        <text class="comment-label">老师点评：</text>
+                        <text class="comment-text">{{comment.content}}</text>
+                    </view>
+                </view>
+            </view>
+        </view>
+
+        <view class="load-more" wx:if="{{loading}}">
+            <text>加载中...</text>
+        </view>
+        <view class="load-more" wx:elif="{{hasMore}}" bindtap="loadMore">
+            <text>点击加载更多</text>
+        </view>
+        <view class="load-more" wx:elif="{{records.length > 0}}">
+            <text>没有更多了</text>
+        </view>
+    </block>
+
+    <!-- 视频预览浮层 -->
+    <view class="preview-mask" wx:if="{{showPreview}}" bindtap="closePreview">
+        <video
+            class="preview-video"
+            src="{{previewUrl}}"
+            controls
+            autoplay
+        ></video>
+    </view>
+</view>

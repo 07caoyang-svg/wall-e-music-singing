@@ -1,0 +1,109 @@
+<view class="page">
+    <view class="stars"></view>
+
+    <!-- 顶部：瓦力 + 状态 -->
+    <view class="hero">
+        <wali-bot mood="{{finished ? 'cheer' : (streak >= 2 ? 'happy' : 'idle')}}" size="150" say="{{botSay}}"></wali-bot>
+        <view class="stats">
+            <view class="stat">
+                <text class="stat-num">{{day}}</text>
+                <text class="stat-label">第 {{day}} 天 / 21</text>
+            </view>
+            <view class="stat">
+                <text class="stat-num">{{streak}}</text>
+                <text class="stat-label">连续打卡</text>
+            </view>
+            <view class="stat">
+                <text class="stat-num">{{distance}}</text>
+                <text class="stat-label">飞行光年</text>
+            </view>
+            <view class="stat" wx:if="{{pitchSkill !== null}}">
+                <text class="stat-num">{{pitchSkill}}</text>
+                <text class="stat-label">音准均值</text>
+            </view>
+        </view>
+    </view>
+
+    <view class="demo-banner" wx:if="{{demoMode}}">演示模式：进度保存在本机，拿到 AppID 后自动切回云端</view>
+
+    <!-- 今日任务卡 -->
+    <view class="card today-card" wx:if="{{!finished}}">
+        <view class="today-head">
+            <text class="today-act">{{todayAct}} · 第 {{day}} 天{{isBoss ? ' · 关卡' : ''}}</text>
+            <text class="today-bpm">♩ = {{todayBpm}}</text>
+        </view>
+        <text class="today-title">{{lessonTitle ? lessonTitle : todayTitle}}</text>
+        <text class="today-goal">{{todayGoal}}</text>
+        <view class="lesson-tag" wx:if="{{lessonTitle}}">已使用上传曲目覆盖今日课程</view>
+        <button class="btn-primary" bindtap="startToday">
+            {{isBoss ? '挑战关卡 · 约 10 分钟' : '开始今日试炼 · 约 10 分钟'}}
+        </button>
+        <text class="today-sub">复习 3′ · 新学 5′ · 输出 2′</text>
+    </view>
+
+    <view class="card today-card" wx:else>
+        <text class="today-title">21 天航程完成</text>
+        <text class="today-goal">你已经是深空领航员了。可以继续自由练习，或重置航程再飞一遍。</text>
+        <button class="btn-primary" bindtap="startToday">自由练习</button>
+    </view>
+
+    <!-- 三幕星图 -->
+    <view class="section-title">航程星图</view>
+    <view class="act" wx:for="{{acts}}" wx:key="index" style="--act-color: {{item.color}}">
+        <view class="act-head">
+            <text class="act-name">第 {{item.index}} 幕 · {{item.name}}</text>
+            <text class="act-stage">{{item.stage}}</text>
+        </view>
+        <view class="nodes">
+            <view
+                class="node {{item2.done ? 'done' : ''}} {{item2.current ? 'current' : ''}} {{item2.boss ? 'boss' : ''}}"
+                wx:for="{{item.nodes}}"
+                wx:for-item="item2"
+                wx:key="day"
+            >
+                <text class="node-num">{{item2.boss ? '★' : item2.day}}</text>
+                <text class="node-title">{{item2.title}}</text>
+            </view>
+        </view>
+    </view>
+
+    <!-- 徽章 -->
+    <view class="section-title">徽章 · {{badgesCount}} / {{allBadges.length}}</view>
+    <view class="badges">
+        <view class="badge {{item.unlocked ? 'unlocked' : ''}}" wx:for="{{allBadges}}" wx:key="id">
+            <view class="badge-icon">
+                <text>{{item.icon}}</text>
+                <text class="badge-check" wx:if="{{item.unlocked}}">✓</text>
+            </view>
+            <text class="badge-name">{{item.name}}</text>
+            <text class="badge-desc">{{item.desc}}</text>
+        </view>
+    </view>
+
+    <!-- 其他入口 -->
+    <view class="section-title">更多</view>
+    <view class="links">
+        <view class="link" bindtap="goCheckin">
+            <text class="link-icon">🎤</text>
+            <view class="link-body">
+                <text class="link-title">打卡日历</text>
+                <text class="link-desc">录音/录像打卡、老师点评</text>
+            </view>
+            <text class="link-arrow">›</text>
+        </view>
+        <view class="link" bindtap="goUpload">
+            <text class="link-icon">🎼</text>
+            <view class="link-body">
+                <text class="link-title">上传 MusicXML 曲目</text>
+                <text class="link-desc">用自己的曲库覆盖任意一天</text>
+            </view>
+            <text class="link-arrow">›</text>
+        </view>
+    </view>
+
+    <view class="footer">
+        <text>经验 {{exp}} · 等级 {{level}} · 最长连击 {{maxStreak}}</text>
+        <text class="reset" bindtap="resetProgress">重置航程</text>
+    </view>
+    <view class="tab-space"></view>
+</view>

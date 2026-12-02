@@ -1,0 +1,15 @@
+# 依赖与参考项目
+node_modules/
+references/
+miniprogram_npm/
+
+# WorkBuddy 本地元数据（应用卡含本机绝对路径）
+.workbuddy/
+.wbapp_*.genie
+.wbapp_*.privacy.json
+
+# 系统与编辑器
+.DS_Store
+*.log
+.idea/
+.vscode/

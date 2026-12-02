@@ -1,0 +1,58 @@
+<view class="page">
+    <view class="loading" wx:if="{{loading}}">
+        <view class="spinner"></view>
+        <text>正在加载...</text>
+    </view>
+
+    <block wx:else>
+        <!-- 已开通状态 -->
+        <view class="pass-card" wx:if="{{hasPass}}">
+            <text class="pass-icon">✓</text>
+            <view class="pass-body">
+                <text class="pass-title">训练营已开通</text>
+                <text class="pass-sub" wx:for="{{entitlements}}" wx:key="_id">
+                    有效期至 {{item.expireAt}}
+                </text>
+            </view>
+        </view>
+
+        <!-- 道具列表 -->
+        <view
+            class="product-card"
+            wx:for="{{products}}"
+            wx:key="productId"
+        >
+            <view class="product-head">
+                <text class="product-name">{{item.name}}</text>
+                <text class="product-price">¥{{item.price / 100}}</text>
+            </view>
+            <text class="product-desc">{{item.desc}}</text>
+
+            <button
+                class="primary-btn buy-btn {{(!payReady || buying) ? 'primary-btn-disabled' : ''}}"
+                data-id="{{item.productId}}"
+                bindtap="onBuy"
+                loading="{{buying && payingProductId === item.productId}}"
+                disabled="{{buying || !payReady}}"
+            >
+                {{hasPass ? '已开通' : '立即开通'}}
+            </button>
+        </view>
+
+        <!-- 不可支付提示 -->
+        <view class="notice" wx:if="{{!payReady}}">
+            <text>{{payBlockMessage}}</text>
+        </view>
+
+        <view class="notice notice-tip" wx:if="{{tip}}">
+            <text class="text-success">{{tip}}</text>
+        </view>
+        <view class="notice notice-error" wx:if="{{error}}">
+            <text class="text-danger">{{error}}</text>
+        </view>
+
+        <view class="footer">
+            <text class="footer-text">虚拟商品，支付后即时开通。iOS 端退款请前往 App Store 购买记录申请。</text>
+        </view>
+    </block>
+</view>

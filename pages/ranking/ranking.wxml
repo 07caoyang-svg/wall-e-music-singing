@@ -1,0 +1,81 @@
+<view class="page">
+    <view class="loading" wx:if="{{authState === 'checking'}}">
+        <view class="spinner"></view>
+        <text>正在加载...</text>
+    </view>
+
+    <view class="login-wrap" wx:elif="{{authState === 'signed-out'}}">
+        <text class="empty-text">请先登录</text>
+    </view>
+
+    <block wx:else>
+        <!-- 我的排名摘要 -->
+        <view class="my-rank-card">
+            <view class="my-rank-item">
+                <text class="my-rank-label">打卡天数</text>
+                <text class="my-rank-value">{{myDays}} 天</text>
+                <text class="my-rank-rank" wx:if="{{myDayRank}}">第 {{myDayRank}} 名</text>
+            </view>
+            <view class="my-rank-divider"></view>
+            <view class="my-rank-item">
+                <text class="my-rank-label">综合评分</text>
+                <text class="my-rank-value">{{myComposite}} 分</text>
+                <text class="my-rank-rank" wx:if="{{myScoreRank}}">第 {{myScoreRank}} 名</text>
+            </view>
+        </view>
+
+        <!-- 榜单切换 -->
+        <view class="tab-bar">
+            <view class="tab-item {{activeTab === 'days' ? 'tab-active' : ''}}" data-tab="days" bindtap="switchTab">打卡天数榜</view>
+            <view class="tab-item {{activeTab === 'score' ? 'tab-active' : ''}}" data-tab="score" bindtap="switchTab">综合评分榜</view>
+        </view>
+
+        <view class="loading" wx:if="{{loading}}">
+            <view class="spinner"></view>
+            <text>加载排行...</text>
+        </view>
+
+        <!-- 打卡天数榜 -->
+        <view class="rank-list" wx:if="{{activeTab === 'days' && !loading}}">
+            <view class="empty" wx:if="{{dayRanking.length === 0}}">
+                <text class="empty-icon">🏆</text>
+                <text class="empty-text">还没有人打卡，快来抢占第一名</text>
+            </view>
+            <view class="rank-item {{item.rank === 1 ? 'rank-top1' : ''}} {{item.rank === 2 ? 'rank-top2' : ''}} {{item.rank === 3 ? 'rank-top3' : ''}}" wx:for="{{dayRanking}}" wx:key="owner_id">
+                <view class="rank-num">{{item.rank}}</view>
+                <view class="rank-avatar">{{item.name[0]}}</view>
+                <view class="rank-info">
+                    <text class="rank-name">{{item.name}}</text>
+                    <text class="rank-sub">已坚持打卡</text>
+                </view>
+                <view class="rank-value">
+                    <text class="rank-score">{{item.days}}</text>
+                    <text class="rank-unit">天</text>
+                </view>
+            </view>
+        </view>
+
+        <!-- 综合评分榜 -->
+        <view class="rank-list" wx:if="{{activeTab === 'score' && !loading}}">
+            <view class="score-explain">
+                <text>综合分 = 打卡天数(40%) + 老师评分(30%) + AI评分(30%)</text>
+            </view>
+            <view class="empty" wx:if="{{scoreRanking.length === 0}}">
+                <text class="empty-icon">⭐</text>
+                <text class="empty-text">暂无评分数据</text>
+            </view>
+            <view class="rank-item {{item.rank === 1 ? 'rank-top1' : ''}} {{item.rank === 2 ? 'rank-top2' : ''}} {{item.rank === 3 ? 'rank-top3' : ''}}" wx:for="{{scoreRanking}}" wx:key="owner_id">
+                <view class="rank-num">{{item.rank}}</view>
+                <view class="rank-avatar">{{item.name[0]}}</view>
+                <view class="rank-info">
+                    <text class="rank-name">{{item.name}}</text>
+                    <text class="rank-sub">老师均分 {{item.avgRating}} · 打卡 {{item.days}} 天</text>
+                </view>
+                <view class="rank-value">
+                    <text class="rank-score">{{item.composite}}</text>
+                    <text class="rank-unit">分</text>
+                </view>
+            </view>
+        </view>
+    </block>
+</view>

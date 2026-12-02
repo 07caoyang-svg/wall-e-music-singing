@@ -1,0 +1,105 @@
+<view class="page">
+    <view class="loading" wx:if="{{authState === 'checking'}}">
+        <view class="spinner"></view>
+        <text>正在加载...</text>
+    </view>
+
+    <view class="empty" wx:elif="{{authState === 'signed-out'}}">
+        <text class="empty-icon">🔒</text>
+        <text class="empty-text">登录已失效，请回到首页重新进入</text>
+    </view>
+
+    <block wx:else>
+        <view class="card form-card">
+            <text class="form-title">今日视唱打卡</text>
+            <text class="form-sub">完成练习后，上传你的录音或视频</text>
+
+            <!-- 选择曲目 -->
+            <view class="form-field">
+                <text class="form-label">练习曲目（可选）</text>
+                <picker
+                    mode="selector"
+                    range="{{scores}}"
+                    range-key="title"
+                    value="{{scoreIndex >= 0 ? scoreIndex : 0}}"
+                    bindchange="onScoreChange"
+                >
+                    <view class="picker-box">
+                        <text class="{{scoreIndex >= 0 ? 'picker-value' : 'picker-placeholder'}}">
+                            {{scoreIndex >= 0 ? scores[scoreIndex].title : (scores.length ? '选择练习的曲目' : '暂无曲目，可直接打卡')}}
+                        </text>
+                        <text class="picker-arrow">›</text>
+                    </view>
+                </picker>
+            </view>
+
+            <!-- 上传媒体 -->
+            <view class="form-field">
+                <text class="form-label">打卡证明（必填）</text>
+
+                <!-- 录音中 -->
+                <view class="recording-box" wx:if="{{recording}}">
+                    <view class="recording-indicator">
+                        <view class="recording-dot"></view>
+                        <text class="recording-text">正在录音 {{recordSeconds}}s / 60s</text>
+                    </view>
+                    <button class="stop-btn" bindtap="stopRecord">停止录音</button>
+                </view>
+
+                <view class="media-uploader" wx:elif="{{!mediaType}}">
+                    <view class="upload-btn" bindtap="chooseAudio">
+                        <text class="upload-icon">🎙️</text>
+                        <text class="upload-text">录音</text>
+                        <text class="upload-sub">最长 60 秒</text>
+                    </view>
+                    <view class="upload-btn" bindtap="chooseVideo">
+                        <text class="upload-icon">🎬</text>
+                        <text class="upload-text">录视频</text>
+                        <text class="upload-sub">最长 30 秒</text>
+                    </view>
+                </view>
+
+                <view class="media-preview" wx:else>
+                    <view class="media-preview-info">
+                        <text class="media-preview-icon">{{mediaType === 'video' ? '🎬' : '🎙️'}}</text>
+                        <view class="media-preview-meta">
+                            <text class="media-preview-name">{{mediaName}}</text>
+                            <text class="media-preview-size" wx:if="{{mediaSizeText}}">{{mediaSizeText}}</text>
+                        </view>
+                    </view>
+                    <view class="media-preview-actions">
+                        <button
+                            class="mini-btn"
+                            size="mini"
+                            wx:if="{{mediaType === 'audio'}}"
+                            bindtap="togglePreview"
+                        >{{previewing ? '■ 停止' : '▶ 试听'}}</button>
+                        <button class="mini-btn mini-btn-ghost" size="mini" bindtap="removeMedia">重录</button>
+                    </view>
+                </view>
+            </view>
+
+            <!-- 备注 -->
+            <view class="form-field">
+                <text class="form-label">练习心得（可选）</text>
+                <textarea
+                    class="note-input"
+                    placeholder="记录今天的练习情况..."
+                    placeholder-class="note-placeholder"
+                    value="{{note}}"
+                    bindinput="onNoteInput"
+                    maxlength="200"
+                ></textarea>
+            </view>
+
+            <text class="form-error" wx:if="{{error}}">{{error}}</text>
+
+            <button
+                class="primary-btn submit-btn {{submitting ? 'primary-btn-disabled' : ''}}"
+                loading="{{submitting}}"
+                disabled="{{submitting}}"
+                bindtap="submit"
+            >{{submitting ? (uploadHint || '提交中...') : '提交打卡'}}</button>
+        </view>
+    </block>
+</view>

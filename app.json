@@ -1,0 +1,59 @@
+{
+  "pages": [
+    "pages/world/world",
+    "pages/index/index",
+    "pages/scores/scores",
+    "pages/score-detail/score-detail",
+    "pages/checkin/checkin",
+    "pages/history/history",
+    "pages/ranking/ranking",
+    "pages/daily/daily",
+    "pages/upload/upload",
+    "pages/purchase/purchase",
+    "pages/teacher/teacher"
+  ],
+  "window": {
+    "navigationBarTitleText": "视唱打卡",
+    "navigationBarBackgroundColor": "#3b6ef5",
+    "navigationBarTextStyle": "white",
+    "backgroundColor": "#f5f7fa",
+    "backgroundTextStyle": "light"
+  },
+  "tabBar": {
+    "custom": true,
+    "color": "#8a94a6",
+    "selectedColor": "#3b6ef5",
+    "backgroundColor": "#ffffff",
+    "borderStyle": "black",
+    "list": [
+      {
+        "pagePath": "pages/world/world",
+        "text": "星图"
+      },
+      {
+        "pagePath": "pages/index/index",
+        "text": "打卡"
+      },
+      {
+        "pagePath": "pages/scores/scores",
+        "text": "曲库"
+      },
+      {
+        "pagePath": "pages/history/history",
+        "text": "记录"
+      },
+      {
+        "pagePath": "pages/ranking/ranking",
+        "text": "排行"
+      }
+    ]
+  },
+  "permission": {
+    "scope.record": {
+      "desc": "用于实时识别你的音高并给出视唱反馈，同时录制练习音频作为打卡凭证"
+    }
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json",
+  "lazyCodeLoading": "requiredComponents"
+}

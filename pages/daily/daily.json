@@ -1,0 +1,11 @@
+{
+  "navigationBarTitleText": "今日试炼",
+  "navigationBarBackgroundColor": "#0b1026",
+  "navigationBarTextStyle": "white",
+  "backgroundColor": "#0b1026",
+  "backgroundTextStyle": "dark",
+  "usingComponents": {
+    "wali-bot": "/components/wali-bot/index",
+    "pitch-gauge": "/components/pitch-gauge/index"
+  }
+}

@@ -1,0 +1,174 @@
+.wali-wrap {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+.bubble {
+    max-width: 460rpx;
+    margin-bottom: 12rpx;
+    padding: 14rpx 20rpx;
+    border-radius: 18rpx;
+    background: #1b2350;
+    color: #e6ecff;
+    font-size: 24rpx;
+    line-height: 1.5;
+    position: relative;
+}
+.bubble::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: -10rpx;
+    margin-left: -10rpx;
+    border: 10rpx solid transparent;
+    border-top-color: #1b2350;
+    border-bottom: 0;
+}
+.wali {
+    --s: 120rpx;
+    position: relative;
+    width: var(--s);
+    height: calc(var(--s) * 1.25);
+}
+.antenna {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--s) * -0.08);
+    width: 4rpx;
+    height: calc(var(--s) * 0.18);
+    margin-left: -2rpx;
+    background: #9aa7d6;
+}
+.antenna::before {
+    content: '';
+    position: absolute;
+    left: -6rpx;
+    top: -12rpx;
+    width: 16rpx;
+    height: 16rpx;
+    border-radius: 50%;
+    background: #f6c453;
+}
+.head {
+    position: absolute;
+    left: 0;
+    top: calc(var(--s) * 0.1);
+    width: 100%;
+    height: calc(var(--s) * 0.42);
+    background: #d9dee9;
+    border-radius: calc(var(--s) * 0.08);
+    box-shadow: inset 0 -6rpx 0 #b9c1d4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+.eye {
+    position: relative;
+    width: calc(var(--s) * 0.3);
+    height: calc(var(--s) * 0.3);
+    margin: 0 calc(var(--s) * 0.03);
+    background: #2b3350;
+    border-radius: 50%;
+    overflow: hidden;
+    transition: transform 0.25s ease;
+}
+.pupil {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(var(--s) * 0.14);
+    height: calc(var(--s) * 0.14);
+    margin: calc(var(--s) * -0.07) 0 0 calc(var(--s) * -0.07);
+    border-radius: 50%;
+    background: #4fd1c5;
+    animation: look 4s ease-in-out infinite;
+}
+.mood-happy .eye, .mood-cheer .eye {
+    transform: scaleY(0.35);
+}
+.mood-cheer .eye {
+    background: transparent;
+    border: 6rpx solid #2b3350;
+    border-top-color: transparent;
+    transform: scaleY(1) rotate(180deg);
+}
+.mood-think .pupil {
+    animation: none;
+    transform: translate(40%, -30%);
+}
+.neck {
+    position: absolute;
+    left: 50%;
+    bottom: calc(var(--s) * -0.08);
+    width: calc(var(--s) * 0.3);
+    height: calc(var(--s) * 0.08);
+    margin-left: calc(var(--s) * -0.15);
+    background: #9aa7d6;
+}
+.body {
+    position: absolute;
+    left: calc(var(--s) * 0.08);
+    top: calc(var(--s) * 0.6);
+    width: calc(var(--s) * 0.84);
+    height: calc(var(--s) * 0.4);
+    background: #c7cedd;
+    border-radius: calc(var(--s) * 0.06);
+    box-shadow: inset 0 6rpx 0 #e6eaf2;
+}
+.panel {
+    position: absolute;
+    left: 50%;
+    top: calc(var(--s) * 0.08);
+    width: calc(var(--s) * 0.4);
+    height: calc(var(--s) * 0.16);
+    margin-left: calc(var(--s) * -0.2);
+    border-radius: 6rpx;
+    background: #1b2350;
+}
+.panel::before {
+    content: '';
+    position: absolute;
+    left: 8rpx;
+    top: 50%;
+    width: 8rpx;
+    height: 8rpx;
+    margin-top: -4rpx;
+    border-radius: 50%;
+    background: #4fd1c5;
+    animation: blink 1.6s steps(1) infinite;
+}
+.arm {
+    position: absolute;
+    top: calc(var(--s) * 0.06);
+    width: calc(var(--s) * 0.1);
+    height: calc(var(--s) * 0.3);
+    background: #9aa7d6;
+    border-radius: 6rpx;
+    transition: transform 0.25s ease;
+}
+.arm-l { left: calc(var(--s) * -0.08); }
+.arm-r { right: calc(var(--s) * -0.08); }
+.mood-cheer .arm-l { transform: rotate(-140deg); transform-origin: bottom center; }
+.mood-cheer .arm-r { transform: rotate(140deg); transform-origin: bottom center; }
+.wali.mood-happy { animation: bounce 0.8s ease-in-out infinite; }
+.track {
+    position: absolute;
+    left: calc(var(--s) * 0.08);
+    bottom: calc(var(--s) * -0.12);
+    width: calc(var(--s) * 0.68);
+    height: calc(var(--s) * 0.14);
+    background: #3b4666;
+    border-radius: 999rpx;
+}
+@keyframes look {
+    0%, 100% { transform: translate(0, 0); }
+    50% { transform: translate(-50%, 20%); }
+}
+@keyframes blink {
+    0%, 60% { opacity: 1; }
+    61%, 100% { opacity: 0.2; }
+}
+@keyframes bounce {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8rpx); }
+}

@@ -1,0 +1,111 @@
+page {
+    min-height: 100%;
+    background: #f5f7fa;
+    color: #1f2329;
+    font-family: -apple-system, BlinkMacSystemFont, "Helvetica Neue", sans-serif;
+    font-size: 28rpx;
+}
+
+button {
+    border-radius: 16rpx;
+}
+
+button::after {
+    border: none;
+}
+
+/* 通用布局 */
+.container {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx;
+}
+
+/* 卡片 */
+.card {
+    box-sizing: border-box;
+    padding: 32rpx;
+    background: #ffffff;
+    border-radius: 24rpx;
+    box-shadow: 0 4rpx 20rpx rgba(31, 35, 41, 0.04);
+}
+
+/* 主按钮 */
+.primary-btn {
+    height: 88rpx;
+    line-height: 88rpx;
+    text-align: center;
+    color: #ffffff;
+    background: #3b6ef5;
+    border-radius: 20rpx;
+    font-size: 30rpx;
+    font-weight: 600;
+}
+
+.primary-btn-disabled {
+    background: #b8c4e0;
+}
+
+/* 文本颜色 */
+.text-muted {
+    color: #8a94a6;
+}
+
+.text-primary {
+    color: #3b6ef5;
+}
+
+.text-danger {
+    color: #e5484d;
+}
+
+.text-success {
+    color: #17a673;
+}
+
+/* 空态 */
+.empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 80rpx 0;
+}
+
+.empty-icon {
+    font-size: 80rpx;
+    color: #d3d9e4;
+}
+
+.empty-text {
+    margin-top: 20rpx;
+    color: #8a94a6;
+    font-size: 26rpx;
+}
+
+/* 加载态 */
+.loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 100rpx 0;
+    color: #8a94a6;
+    font-size: 26rpx;
+}
+
+.spinner {
+    width: 48rpx;
+    height: 48rpx;
+    border: 6rpx solid #e2e8f5;
+    border-top-color: #3b6ef5;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin-bottom: 20rpx;
+}
+
+@keyframes spin {
+    to {
+        transform: rotate(360deg);
+    }
+}

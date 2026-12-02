@@ -1,0 +1,137 @@
+<view class="page">
+
+    <!-- ============ 骨架屏：首屏不再白屏转圈 ============ -->
+    <block wx:if="{{authState === 'checking'}}">
+        <view class="sk-hero sk-block"></view>
+        <view class="sk-actions">
+            <view class="sk-btn sk-block"></view>
+            <view class="sk-btn sk-block"></view>
+        </view>
+        <view class="sk-card sk-block"></view>
+    </block>
+
+    <!-- ============ 未登录 ============ -->
+    <block wx:elif="{{authState === 'signed-out'}}">
+        <view class="login-wrap">
+            <view class="login-hero">
+                <text class="login-logo">🎵</text>
+                <text class="login-title">视唱打卡</text>
+                <text class="login-sub">21 天，练就一副好音准</text>
+            </view>
+            <button
+                class="primary-btn login-btn"
+                loading="{{loggingIn}}"
+                disabled="{{loggingIn}}"
+                bindtap="onWechatLogin"
+            >微信登录</button>
+            <text class="login-error" wx:if="{{loginError}}">{{loginError}}</text>
+            <text class="login-tip">登录后即可开始每日视唱练习与打卡</text>
+        </view>
+    </block>
+
+    <!-- ============ 加载失败 ============ -->
+    <block wx:elif="{{authState === 'error'}}">
+        <view class="state-wrap">
+            <text class="state-icon">😕</text>
+            <text class="state-title">加载失败</text>
+            <text class="state-desc">{{loadError}}</text>
+            <button class="ghost-btn" bindtap="retry">重新加载</button>
+        </view>
+    </block>
+
+    <!-- ============ 主内容 ============ -->
+    <block wx:else>
+        <!-- 演示模式提示 -->
+        <view class="demo-banner" wx:if="{{demoMode}}">
+            <text class="demo-dot"></text>
+            <text class="demo-text">演示模式 · 未配置 AppID，数据仅保存在本机</text>
+        </view>
+
+        <!-- 进度主卡 -->
+        <view class="hero-card">
+            <view class="hero-top">
+                <view class="hero-day">
+                    <text class="hero-day-label">{{ended ? '训练营已完成' : 'DAY'}}</text>
+                    <view class="hero-day-num">
+                        <text class="hero-day-big">{{currentDay}}</text>
+                        <text class="hero-day-total">/ {{totalDays}}</text>
+                    </view>
+                </view>
+                <view class="hero-streak">
+                    <text class="hero-streak-num">{{streak}}</text>
+                    <text class="hero-streak-label">连续打卡（天）</text>
+                </view>
+            </view>
+
+            <view class="progress-bar">
+                <view class="progress-fill" style="width: {{progressPercent}}%;"></view>
+            </view>
+            <view class="hero-foot">
+                <text class="hero-foot-text">已打卡 {{doneDays}} / {{totalDays}} 天 · {{progressPercent}}%</text>
+                <text class="hero-foot-tag">{{todayChecked ? '今日已打卡 ✓' : '今天还没打卡'}}</text>
+            </view>
+        </view>
+
+        <!-- 主操作 -->
+        <view class="action-row">
+            <view class="action-main" bindtap="goCheckin">
+                <text class="action-main-icon">🎤</text>
+                <text class="action-main-text">{{todayChecked ? '再练一次' : '今日打卡'}}</text>
+            </view>
+            <view class="action-side" bindtap="goScores">
+                <text class="action-side-icon">🎼</text>
+                <text class="action-side-text">曲库</text>
+            </view>
+            <view class="action-side" bindtap="goHistory">
+                <text class="action-side-icon">📋</text>
+                <text class="action-side-text">记录</text>
+            </view>
+        </view>
+
+        <!-- 21 天日历 -->
+        <view class="card calendar-card">
+            <view class="card-head">
+                <text class="section-title">21 天训练进度</text>
+                <text class="section-sub">从 {{startDate}} 开营</text>
+            </view>
+            <view class="calendar-grid">
+                <view
+                    class="calendar-day calendar-day-{{item.state}}"
+                    wx:for="{{calendarDays}}"
+                    wx:key="dateStr"
+                >
+                    <text class="calendar-day-no">{{item.dayNo}}</text>
+                    <text class="calendar-day-date">{{item.label}}</text>
+                </view>
+            </view>
+            <view class="calendar-legend">
+                <view class="legend-item"><view class="legend-dot legend-done"></view><text>已打卡</text></view>
+                <view class="legend-item"><view class="legend-dot legend-missed"></view><text>漏卡</text></view>
+                <view class="legend-item"><view class="legend-dot legend-today"></view><text>今天</text></view>
+                <view class="legend-item"><view class="legend-dot legend-future"></view><text>未开始</text></view>
+            </view>
+        </view>
+
+        <!-- 今日打卡摘要 -->
+        <view class="card today-card" wx:if="{{todayChecked}}">
+            <text class="section-title">今日练习</text>
+            <text class="today-note">{{todayNote || '已完成视唱练习'}}</text>
+        </view>
+
+        <!-- 老师入口 -->
+        <view class="teacher-entry" wx:if="{{isTeacher}}" bindtap="goTeacher">
+            <text class="teacher-entry-icon">👩‍🏫</text>
+            <text class="teacher-entry-text">老师管理后台</text>
+            <text class="teacher-entry-arrow">›</text>
+        </view>
+
+        <!-- 开通训练营（演示模式下隐藏，避免点了必然失败） -->
+        <view class="pay-entry" wx:if="{{!demoMode}}" bindtap="goPurchase">
+            <text class="pay-entry-icon">🎫</text>
+            <text class="pay-entry-text">开通 21 天训练营</text>
+            <text class="pay-entry-arrow">›</text>
+        </view>
+
+        <view class="page-bottom-space"></view>
+    </block>
+</view>

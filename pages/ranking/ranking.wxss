@@ -1,0 +1,193 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    /* 底部留出自定义 tabBar（110rpx + 安全区）的高度 */
+    padding: 32rpx 32rpx 200rpx;
+}
+
+.login-wrap {
+    padding-top: 120rpx;
+}
+
+/* 我的排名 */
+.my-rank-card {
+    display: flex;
+    align-items: center;
+    padding: 32rpx;
+    background: linear-gradient(135deg, #3b6ef5, #5a8bff);
+    border-radius: 28rpx;
+    color: #ffffff;
+    margin-bottom: 24rpx;
+}
+
+.my-rank-item {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+}
+
+.my-rank-divider {
+    width: 2rpx;
+    height: 80rpx;
+    background: rgba(255, 255, 255, 0.3);
+}
+
+.my-rank-label {
+    font-size: 24rpx;
+    opacity: 0.9;
+}
+
+.my-rank-value {
+    margin-top: 8rpx;
+    font-size: 40rpx;
+    font-weight: 700;
+}
+
+.my-rank-rank {
+    margin-top: 6rpx;
+    font-size: 24rpx;
+    opacity: 0.9;
+}
+
+/* 榜单切换 */
+.tab-bar {
+    display: flex;
+    background: #ffffff;
+    border-radius: 20rpx;
+    margin-bottom: 24rpx;
+    overflow: hidden;
+}
+
+.tab-item {
+    flex: 1;
+    text-align: center;
+    padding: 24rpx 0;
+    font-size: 28rpx;
+    color: #8a94a6;
+}
+
+.tab-active {
+    color: #3b6ef5;
+    font-weight: 600;
+    background: #e8efff;
+}
+
+/* 评分说明 */
+.score-explain {
+    padding: 20rpx 24rpx;
+    margin-bottom: 16rpx;
+    background: #fff7e6;
+    border-radius: 16rpx;
+    font-size: 22rpx;
+    color: #ad6800;
+    text-align: center;
+}
+
+/* 榜单 */
+.rank-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.rank-item {
+    display: flex;
+    align-items: center;
+    padding: 24rpx;
+    margin-bottom: 16rpx;
+    background: #ffffff;
+    border-radius: 20rpx;
+    box-shadow: 0 4rpx 20rpx rgba(31, 35, 41, 0.04);
+}
+
+.rank-top1 {
+    background: #fff9e6;
+    border: 2rpx solid #ffd591;
+}
+
+.rank-top2 {
+    background: #f5f7fa;
+    border: 2rpx solid #d9dee8;
+}
+
+.rank-top3 {
+    background: #fdf0e6;
+    border: 2rpx solid #e8c3a0;
+}
+
+.rank-num {
+    width: 56rpx;
+    height: 56rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 30rpx;
+    font-weight: 700;
+    color: #8a94a6;
+    flex-shrink: 0;
+}
+
+.rank-top1 .rank-num {
+    color: #f5a623;
+}
+
+.rank-top2 .rank-num {
+    color: #9aa5b5;
+}
+
+.rank-top3 .rank-num {
+    color: #d0813d;
+}
+
+.rank-avatar {
+    width: 64rpx;
+    height: 64rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #e8efff;
+    color: #3b6ef5;
+    font-size: 30rpx;
+    font-weight: 600;
+    border-radius: 50%;
+    flex-shrink: 0;
+}
+
+.rank-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    margin-left: 20rpx;
+    overflow: hidden;
+}
+
+.rank-name {
+    font-size: 30rpx;
+    font-weight: 600;
+    color: #1f2329;
+}
+
+.rank-sub {
+    margin-top: 6rpx;
+    font-size: 22rpx;
+    color: #8a94a6;
+}
+
+.rank-value {
+    display: flex;
+    align-items: baseline;
+    flex-shrink: 0;
+    margin-left: 16rpx;
+}
+
+.rank-score {
+    font-size: 40rpx;
+    font-weight: 700;
+    color: #3b6ef5;
+}
+
+.rank-unit {
+    font-size: 24rpx;
+    color: #8a94a6;
+    margin-left: 4rpx;
+}

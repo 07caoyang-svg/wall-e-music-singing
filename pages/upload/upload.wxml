@@ -1,0 +1,56 @@
+<view class="page">
+    <view class="card">
+        <text class="title">导入 MusicXML</text>
+        <text class="desc">支持 .musicxml / .xml（未压缩）。解析后会转成逐音判定用的音符序列，在指定天数自动替换内置课程。</text>
+        <button class="btn-primary" bindtap="onPickFile">从聊天记录选择文件</button>
+        <view class="or">或</view>
+        <textarea class="paste" placeholder="把 MusicXML 文本粘贴到这里（开发者工具里方便测试）" bindinput="onPasteInput" maxlength="-1"></textarea>
+        <button class="btn-ghost" bindtap="onParsePaste">解析粘贴内容</button>
+        <text class="error" wx:if="{{error}}">{{error}}</text>
+        <text class="desc" wx:if="{{parsing}}">解析中…</text>
+    </view>
+
+    <view class="card" wx:if="{{parsed}}">
+        <text class="title">{{title}}</text>
+        <view class="meta">
+            <text>{{parsed.noteCount}} 个音（共 {{parsed.total}} 个音符/休止）</text>
+            <text>音域 {{parsed.range}}</text>
+            <text>♩ = {{parsed.bpm}}</text>
+        </view>
+        <view class="preview">
+            <view class="pv" wx:for="{{parsed.preview}}" wx:key="index">
+                <text class="pv-j">{{item.jianpu}}</text>
+                <text class="pv-n">{{item.name}}</text>
+            </view>
+        </view>
+        <text class="warn" wx:for="{{parsed.warnings}}" wx:key="*this">· {{item}}</text>
+
+        <view class="form-row">
+            <text class="label">标题</text>
+            <input class="input" value="{{title}}" bindinput="onTitleInput" placeholder="曲目名" />
+        </view>
+        <view class="form-row">
+            <text class="label">用于第几天</text>
+            <picker mode="selector" range="{{days}}" value="{{dayIndex}}" bindchange="onDayChange">
+                <view class="picker">第 {{days[dayIndex]}} 天{{days[dayIndex] % 7 === 0 ? '（关卡日）' : ''}}</view>
+            </picker>
+        </view>
+        <button class="btn-primary" bindtap="onSave">保存到第 {{days[dayIndex]}} 天</button>
+    </view>
+
+    <view class="card" wx:if="{{lessons.length}}">
+        <text class="title">已上传（{{lessons.length}}）</text>
+        <view class="lesson" wx:for="{{lessons}}" wx:key="id">
+            <view class="lesson-body">
+                <text class="lesson-title">第 {{item.day}} 天 · {{item.title}}</text>
+                <text class="lesson-sub">{{item.previewNames}} … · ♩={{item.bpm}} · 覆盖内置「{{item.builtIn}}」</text>
+            </view>
+            <text class="del" data-id="{{item.id}}" bindtap="onRemove">删除</text>
+        </view>
+    </view>
+
+    <view class="card">
+        <text class="title">格式建议</text>
+        <text class="desc">· 单声部、C4–E5 音域最适合人声；导出时请在制谱软件里选「MusicXML（未压缩）」。\n· 多声部只取第 1 声部；反复记号、装饰音、歌词暂不处理。\n· 接入云端后，这里的保存会改为写入云数据库，页面无需改动。</text>
+    </view>
+</view>

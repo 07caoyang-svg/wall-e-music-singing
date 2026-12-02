@@ -1,0 +1,251 @@
+.page {
+    box-sizing: border-box;
+    min-height: 100vh;
+    padding: 32rpx;
+}
+
+.login-wrap {
+    padding-top: 120rpx;
+}
+
+.form-card {
+    padding: 40rpx 32rpx;
+}
+
+.form-title {
+    display: block;
+    font-size: 36rpx;
+    font-weight: 700;
+    color: #1f2329;
+}
+
+.form-sub {
+    display: block;
+    margin-top: 12rpx;
+    font-size: 24rpx;
+    color: #8a94a6;
+}
+
+.form-field {
+    margin-top: 40rpx;
+}
+
+.form-label {
+    display: block;
+    font-size: 28rpx;
+    font-weight: 600;
+    color: #1f2329;
+    margin-bottom: 16rpx;
+}
+
+.picker-box {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 80rpx;
+    padding: 0 24rpx;
+    background: #f4f6fb;
+    border-radius: 18rpx;
+}
+
+.picker-value {
+    font-size: 28rpx;
+    color: #1f2329;
+}
+
+.picker-placeholder {
+    font-size: 28rpx;
+    color: #a8b1c0;
+}
+
+.picker-arrow {
+    font-size: 36rpx;
+    color: #c3cad6;
+}
+
+/* 上传按钮 */
+.media-uploader {
+    display: flex;
+}
+
+.upload-btn {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    padding: 48rpx 0;
+    background: #f4f6fb;
+    border-radius: 20rpx;
+}
+
+.upload-btn:first-child {
+    margin-right: 24rpx;
+}
+
+.upload-icon {
+    font-size: 56rpx;
+    line-height: 1;
+}
+
+.upload-text {
+    margin-top: 16rpx;
+    font-size: 28rpx;
+    color: #1f2329;
+    font-weight: 600;
+}
+
+.upload-sub {
+    margin-top: 8rpx;
+    font-size: 22rpx;
+    color: #a8b1c0;
+}
+
+/* 录音中 */
+.recording-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 40rpx 0;
+    background: #fff7e6;
+    border-radius: 20rpx;
+}
+
+.recording-indicator {
+    display: flex;
+    align-items: center;
+}
+
+.recording-dot {
+    width: 20rpx;
+    height: 20rpx;
+    background: #e5484d;
+    border-radius: 50%;
+    margin-right: 16rpx;
+    animation: pulse 1s ease infinite;
+}
+
+@keyframes pulse {
+    0%, 100% {
+        opacity: 1;
+    }
+    50% {
+        opacity: 0.3;
+    }
+}
+
+.recording-text {
+    font-size: 28rpx;
+    color: #ad6800;
+    font-weight: 600;
+}
+
+.stop-btn {
+    margin-top: 28rpx;
+    padding: 0 48rpx;
+    height: 72rpx;
+    line-height: 72rpx;
+    font-size: 28rpx;
+    color: #ffffff;
+    background: #e5484d;
+    border-radius: 40rpx;
+}
+
+.stop-btn::after {
+    border: none;
+}
+
+/* 预览 */
+.media-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24rpx;
+    background: #f4f6fb;
+    border-radius: 20rpx;
+}
+
+.media-preview-info {
+    display: flex;
+    align-items: center;
+    flex: 1;
+    overflow: hidden;
+}
+
+.media-preview-icon {
+    font-size: 40rpx;
+    margin-right: 16rpx;
+}
+
+.media-preview-meta {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    overflow: hidden;
+}
+
+.media-preview-name {
+    font-size: 26rpx;
+    color: #1f2329;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.media-preview-size {
+    margin-top: 6rpx;
+    font-size: 22rpx;
+    color: #a8b1c0;
+}
+
+.media-preview-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    margin-left: 16rpx;
+}
+
+.media-preview-actions .mini-btn {
+    margin-right: 12rpx;
+}
+
+.media-preview-actions .mini-btn:last-child {
+    margin-right: 0;
+}
+
+.mini-btn {
+    background: #ffffff;
+    color: #e5484d;
+    border: 2rpx solid #ffd0d0;
+}
+
+.mini-btn-ghost {
+    color: #5f6b7a;
+    border-color: #e2e8f5;
+}
+
+/* 备注 */
+.note-input {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 160rpx;
+    padding: 24rpx;
+    background: #f4f6fb;
+    border-radius: 18rpx;
+    font-size: 28rpx;
+    color: #1f2329;
+}
+
+.note-placeholder {
+    color: #a8b1c0;
+}
+
+.form-error {
+    display: block;
+    margin-top: 24rpx;
+    font-size: 26rpx;
+    color: #e5484d;
+}
+
+.submit-btn {
+    margin-top: 40rpx;
+}
